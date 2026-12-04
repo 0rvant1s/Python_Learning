@@ -9,3 +9,5 @@ print("Тип максимального балла: ", type(max_score))
 
 print("Название приложения: ", app_name)
 print("Максимальный балл: ", max_score)
+
+# Проверка работы Git и GitHub
