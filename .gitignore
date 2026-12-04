@@ -1,0 +1,16 @@
+.env
+
+*.db
+
+*.log
+
+students.json
+
+__pycache__/
+*.pyc
+
+venv/
+.venv/
+
+.vscode/
+.DS_Store
