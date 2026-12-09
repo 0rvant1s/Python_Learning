@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"
+    <title>Редактирование сообщений</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #f2f2f2;
+        }
+
+        .edit-card {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 40px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .edit-card h1 {
+            margin-top: 0;
+            color: #1e293b;
+            font-size: 26px;
+        }
+
+        .edit-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .edit-card label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        .edit-card input:focus, 
+        .edit-card textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            height: 120px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: background-color 0.2s, transform 0.2s;
+            }
+
+        button:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="edit-card">
+
+        <h1>Редактирование сообщений</h1>
+        <p>Измени необходимые данные и нажми кнопку 'Сохранить изменения'</p>
+
+        <form method="POST">
+
+            <label>Имя: </label>
+            <input
+                type="text"
+                name="name"
+                value="{{ message[1] }}"
+                required
+            >
+
+            <br><br>
+
+            <label>Сообщение: </label>
+            <textarea name="message" required>{{ message[2] }}</textarea>
+
+            <br><br>
+
+            <button type="submit">Сохранить изменения</button>
+
+        </form>
+
+        <p>
+            <a href="/">← Вернуться в гостевую книгу</a>
+        </p>
+
+    </div>
+
+</body>
+</html>
