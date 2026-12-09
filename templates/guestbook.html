@@ -3,71 +3,7 @@
 <head>
     <meta charset="UTF-8"
     <title>Гостевая книга</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 700px;
-            margin: 30px auto;
-            padding: 20px;
-            background-color: #f2f2f2;
-        }
-
-        input, textarea {
-            width: 100%;
-            padding: 10px;
-            margin-top: 5px;
-            box-sizing: border-box;
-        }
-
-        textarea {
-            height: 100px;
-        }
-
-        button {
-            padding: 12px 25px;
-            cursor: pointer;
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            transition: 0.3s;
-        }
-
-        button:hover {
-            background-color: #1d4ed8;
-        }
-
-        .message-actions {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .message-actions form {
-            display: inline;
-            margin: 0;
-        }
-
-        .action-button {
-            display: inline-block;
-            padding: 6px 12px;
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 13px;
-            text-decoration: none;
-            cursor: pointer;
-            box-sizing: border-box;
-        }
-
-        .action-button {
-            background-color: #1d4ed8;
-        }
-
-    </style>
+    <link rel="stylesheet" href="{{url_for('static', filename='style1.css')}}"> 
 </head>
 <body>
 
@@ -98,6 +34,38 @@
     <hr>
 
     <h2>Сообщения посетителей</h2>
+
+    <form method="GET" action="/" class="search-form">
+        <div class="search-input-wrapper">
+            <span class="search-icon">🔎</span>
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Введите имя или текст сообщения ..." value="{{ request.args.get('search', '') }}"
+                >
+        </div>
+        <button type="submit" class="search-button">
+            Найти
+        </button>
+
+        <a href="/" class="search-button">
+            Очистить
+        </a>
+
+        <select name="sort" onchange="this.form.submit()" class="sort-select">
+            <option value="DESC"
+                {% if request.args.get('sort', 'DESC') == 'DESC' %}selected{% endif %}>
+                Сначала новые
+            </option>
+
+            <option value="ASC"
+                {% if request.args.get('sort', 'ASC') == 'ASC' %}selected{% endif %}>
+                Сначала старые
+            </option>
+        </select>
+    </form>
+
+    <p>Найдено сообщений: {{ messages|length }}</p>
 
     {% for message in messages %}
 
@@ -130,9 +98,11 @@
         <hr>
 
     {% else %}
-
-        <p>Пока сообщений нет</p>
-
+        {% if request.args.get('search') %}
+            <p>По вашему запросу ничего не найдено</p>
+        {% else %}
+            <p>Пока сообщений нет</p>
+        {% endif %}
     {% endfor %}
 
 </body>

@@ -1,0 +1,142 @@
+body {
+    font-family: Arial, sans-serif;
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 20px;
+    background-color: #f2f2f2;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    box-sizing: border-box;
+}
+
+textarea {
+    height: 100px;
+}
+
+button {
+    padding: 12px 25px;
+    cursor: pointer;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+.message-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.message-actions form {
+    display: inline;
+    margin: 0;
+}
+
+.action-button {
+    display: inline-block;
+    padding: 6px 12px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.action-button {
+    background-color: #1d4ed8;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0;
+    flex-wrap: nowrap;
+}
+
+.search-input-wrapper {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0px;
+    height: 42px;
+    padding: 0 10px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.search-icon {
+    margin-right: 8px;
+}
+
+.search-input-wrapper input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    font-size: 14px;
+}
+
+.search-form .search-button,
+.search-form .clear-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    padding: 11px 16px;
+    border-radius: 5px;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.search-form .search-button {
+    background: #2563eb;
+    color: white;
+    border: none;
+}
+
+.search-form .clear-button {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.sort-select {
+    height: 42px;
+    padding: 0 10px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    color: #374151;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.sort-select:focus {
+    border-color: #3b82f6;
+}

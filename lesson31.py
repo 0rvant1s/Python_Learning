@@ -44,19 +44,39 @@ def home():
 
             print("Сообщение сохранено!")
 
+            return redirect("/")
+
         else:
             error = "Имя и сообщение не могут быть пустыми"
+    
+    search = request.args.get("search", "").strip()
+    sort_order = request.args.get("sort", "DESC")
     
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
 
+    if sort_order not in ("ASC", "DESC"):
+        sort_order = "DESC"
+    
     cursor.execute(
-        "SELECT id, name, message FROM messages ORDER BY id DESC"
+        f"""
+        SELECT id, name, message
+        FROM messages
+        ORDER BY id {sort_order}
+        """
     )
 
     messages = cursor.fetchall()
-
     conn.close()
+    
+    if search:
+        search = search.casefold()
+
+        messages = [
+            message for message in messages
+            if search in message[1].casefold()
+            or search in message[2].casefold()
+        ]
 
     return render_template(
         "guestbook.html",
@@ -123,4 +143,4 @@ def edit_message(message_id):
 
 if __name__ == "__main__":
     create_database()
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)
