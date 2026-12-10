@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='style1.css')}}"> 
+</head>
+<body>
+
+    <div class="container">
+        <h1>Личный кабинет</h1>
+
+        <p>
+            <a href="/profile/edit">Редактировать профиль</a>
+            <p><a href="/profile/delete">Удалить аккаунт</a></p>
+        </p>
+
+        <div class="user-panel">
+            <h2>Привет, {{ username }}!</h2>
+            <p>Добро пожаловать в свой личный кабинет</p>
+            <p>Всего твоих сообщений: <strong>{{ total_messages }}</strong></p>
+            <p>Статус аккаунта: <strong>Активен</strong></p>
+        </div>
+
+        <h2>Мои сообщения</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    <p>{{ message[2] }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Ты пока не оставил ни одного сообщения</p>
+        {% endif %}
+
+        <p><a href="/">Вернуться в гостевую книгу</a></p>
+        <p><a href="/logout">Выйти из аккаунта</a></p> 
+
+    </div>
+</body>
+</html>
