@@ -1,13 +1,26 @@
 import os
+import uuid
 from dotenv import load_dotenv
-from flask import Flask, request, render_template, redirect, session
+from flask import Flask, request, render_template, redirect, session, send_from_directory, abort, flash
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 
 import sqlite3
 
 app = Flask(__name__)
 load_dotenv()
 app.secret_key = os.getenv("SECRET_KEY")
+
+app.config["UPLOAD_FOLDER"] = "uploads"
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+
+def allowed_file(filename):
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+    )
 
 DATABASE = "guestbook.db"
 
@@ -38,6 +51,14 @@ def create_database():
         cursor.execute(
             "ALTER TABLE messages ADD COLUMN user_id INTEGER"
         )
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS images (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            filename TEXT NOT NULL
+        )
+    """)
 
     conn.commit()
     conn.close()
@@ -238,6 +259,139 @@ def profile():
         total_messages=len(messages)
     )
 
+@app.route("/upload", methods=["GET", "POST"])
+def upload_file():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    error = None
+    success = None
+    filename = None
+
+    if request.method == "POST":
+        files = request.files.getlist("images")
+        files = [file for file in files if file.filename]
+
+        if not files:
+            error ="Выбери хотя бы одну фотографию"
+
+        elif any(not allowed_file(file.filename) for file in files):
+            error = "Можно загружать только изображения разрешённых форматов"
+
+        else:
+            conn = sqlite3.connect(DATABASE)
+            cursor = conn.cursor()
+
+            uploaded_count = 0
+
+            for file in files:
+                filename = secure_filename(file.filename)
+
+                file_path = os.path.join(
+                    app.config["UPLOAD_FOLDER"],
+                    filename
+                )
+
+                file.save(file_path)
+
+                cursor.execute(
+                    """INSERT INTO images (filename, user_id) VALUES (?, ?)""",
+                    (filename, session["user_id"])
+                )
+
+                uploaded_count += 1
+
+            conn.commit()
+            conn.close()
+
+            flash(f"Успешно загружено фотографий: {uploaded_count}", "success")
+            return redirect("/upload")
+
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()    
+    
+    cursor.execute(
+        """
+        SELECT filename
+        FROM images
+        WHERE user_id = ?
+        ORDER BY id DESC
+        """,
+        (session["user_id"],)
+    )
+
+    images = [row[0] for row in cursor.fetchall()]
+    conn.close()
+    
+    return render_template(
+        "upload.html",
+        error=error,
+        success=success,
+        filename=filename,
+        images=images
+    )
+
+@app.route("/delete-image/<filename>", methods=["POST"])
+def delete_image(filename):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT id FROM images WHERE filename = ? AND user_id = ?",
+        (filename, session["user_id"])
+    )
+
+    image = cursor.fetchone()
+
+    if image is None:
+        conn.close()
+        abort(404)
+
+    file_path = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        filename
+    )
+
+    if os.path.exists(file_path):
+        os.remove(file_path)
+
+    cursor.execute(
+        "DELETE FROM images WHERE filename = ? AND user_id = ?",
+        (filename, session["user_id"])
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/upload")
+
+@app.route("/uploads/<filename>")
+def uploaded_file(filename):
+    if "user_id" not in session:
+        return redirect("/login")
+
+    conn = sqlite3.connect(DATABASE)
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT id FROM images WHERE filename = ? AND user_id = ?",
+        (filename, session["user_id"])
+    )
+
+    image = cursor.fetchone()
+    conn.close()
+
+    if image is None:
+        return "Изображение не найдено или нет доступа", 404
+    
+    return send_from_directory(
+        app.config["UPLOAD_FOLDER"],
+        filename
+    )
+
 @app.route("/delete/<int:message_id>", methods=["POST"])
 def delete_message(message_id):
 
@@ -400,4 +554,9 @@ def delete_profile():
 
 if __name__ == "__main__":
     create_database()
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    debug_mode = os.getenv("FLASK_DEBUG", "False") == "True"
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=debug_mode
+    )
