@@ -7,4 +7,6 @@ os.chdir(DATA_DIR)
 
 import lesson31
 
+lesson31.create_database()
+
 app = lesson31.app
