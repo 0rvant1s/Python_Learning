@@ -26,7 +26,10 @@ load_dotenv()
 app.secret_key = os.getenv("SECRET_KEY")
 csrf = CSRFProtect(app)
 
-app.config["UPLOAD_FOLDER"] = "/data/uploads"
+app.config["UPLOAD_FOLDER"] = os.getenv(
+    "UPLOAD_FOLDER",
+    "uploads"
+)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
@@ -37,7 +40,7 @@ def allowed_file(filename):
         and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
     )
 
-DATABASE = "guestbook.db"
+DATABASE = os.getenv("DATABASE_PATH", "guestbook.db")
 
 def create_database():
     conn = sqlite3.connect(DATABASE)
