@@ -20,6 +20,7 @@
         <h1>Загрузка изображения</h1>
 
         <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="file">Выбери изображение: </label>
             <input
                 type="file"
@@ -65,6 +66,7 @@
                     action="{{ url_for('delete_image', filename=image) }}"
                     onsubmit="return confirm('Вы действительно хотите удалить фотографию?');"
                     >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit">x</button>
                     </form>
                 </div>

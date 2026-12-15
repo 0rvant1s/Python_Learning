@@ -28,6 +28,7 @@
     {% endif %}
 
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <label>Твоё имя: </label>
         <input type="text" name="name" required>
@@ -124,6 +125,9 @@
                     method="POST"
                     onsubmit="return confirm('Вы действительно хотите удалить это сообщение?');"    
                 >
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
                     <button type="submit" class="action-button">
                         Удалить
                     </button>

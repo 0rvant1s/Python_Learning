@@ -13,6 +13,7 @@
     <p>Введи своё имя:</p>
 
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="text" name="name" placeholder="Твоё имя" required>
         <button type="submit">Поздороваться</button>
     </form>

@@ -89,6 +89,7 @@
         <p>Измени необходимые данные и нажми кнопку 'Сохранить изменения'</p>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <label>Имя: </label>
             <input

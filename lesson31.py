@@ -1,15 +1,30 @@
 import os
 import uuid
+import shutil
+import zipfile
 from dotenv import load_dotenv
 from flask import Flask, request, render_template, redirect, session, send_from_directory, abort, flash
+from flask_wtf.csrf import CSRFProtect
+from PIL import Image, UnidentifiedImageError
+from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 import sqlite3
 
 app = Flask(__name__)
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Typy-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+
+    return response
+
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 *1024
 load_dotenv()
 app.secret_key = os.getenv("SECRET_KEY")
+csrf = CSRFProtect(app)
 
 app.config["UPLOAD_FOLDER"] = "/data/uploads"
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
@@ -62,6 +77,83 @@ def create_database():
 
     conn.commit()
     conn.close()
+
+def create_backup():
+    backup_folder = "backups"
+
+    os.makedirs(backup_folder, exist_ok=True)
+
+    backup_name = datetime.now().strftime(
+        "backup_%Y-%m-%d_%H-%M-%S.zip"
+    )
+
+    backup_path = os.path.join(
+        backup_folder,
+        backup_name
+    )
+
+    backup_database = os.path.join(
+        backup_folder,
+        "guestbook_backup.db"
+    )
+
+    source = sqlite3.connect(DATABASE)
+    destination = sqlite3.connect(backup_database)
+
+    source.backup(destination)
+
+    destination.close()
+    source.close()
+
+    with zipfile.ZipFile(
+        backup_path,
+        "w",
+        zipfile.ZIP_DEFLATED
+    ) as archive:
+        archive.write(
+            backup_database,
+            "guestbook.db"
+        )
+
+        uploads_folder = app.config["UPLOAD_FOLDER"]
+
+        if os.path.exists(uploads_folder):
+            for root, dirs, files in os.walk(uploads_folder):
+                for file in files:
+                    file_path = os.path.join(root, file)
+                    archive.write(file_path, os.path.relpath(file_path, os.path.dirname(uploads_folder))
+                    )
+
+    os.remove(backup_database)
+
+    return backup_path
+
+def test_restore_backup(backup_path):
+    test_database = "guestbook_test.db"
+
+    with zipfile.ZipFile(backup_path, "r") as archive:
+        archive.extract("guestbook.db", "backups/restore_test")
+
+        restored_file = os.path.join(
+            "backups",
+            "restore_test",
+            "guestbook.db"
+        )
+
+        shutil.copy2(restored_file, test_database)
+
+        conn = sqlite3.connect(test_database)
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        )
+
+        tables = cursor.fetchall()
+
+        conn.close()
+
+        return tables
 
 def register_user(username, password):
     conn = sqlite3.connect(DATABASE)
@@ -259,6 +351,36 @@ def profile():
         total_messages=len(messages)
     )
 
+def is_valid_image(file):
+    allowed_formats = {
+        ".jpg": "JPEG",
+        ".jpeg": "JPEG",
+        ".png": "PNG",
+        ".webp": "WEBP",
+        ".gif": "GIF",
+    }
+
+    extension = os.path.splitext(file.filename)[1].lower()
+    excepted_format = allowed_formats.get(extension)
+
+    if excepted_format is None:
+        return False
+
+    try:
+        image = Image.open(file.stream)
+
+        if image.format != excepted_format:
+            return False
+
+        image.verify()
+        file.stream.seek(0)
+
+        return True
+
+    except (UnidentifiedImageError, OSError, ValueError):
+        file.stream.seek(0)
+        return False
+
 @app.route("/upload", methods=["GET", "POST"])
 def upload_file():
     if "user_id" not in session:
@@ -277,6 +399,8 @@ def upload_file():
 
         elif any(not allowed_file(file.filename) for file in files):
             error = "Можно загружать только изображения разрешённых форматов"
+        elif any(not is_valid_image(file) for file in files):
+            error = "Один или несколько файлов не являются корректными изображениями"
 
         else:
             conn = sqlite3.connect(DATABASE)
@@ -330,6 +454,14 @@ def upload_file():
         filename=filename,
         images=images
     )
+
+@app.errorhandler(413)
+def too_large(error):
+    flash(
+        "Файл слишком большой. Максимальный размер запроса - 10 МБ",
+        "error"
+    )
+    return redirect("/upload")
 
 @app.route("/delete-image/<filename>", methods=["POST"])
 def delete_image(filename):

@@ -15,6 +15,7 @@
         <p>Все твои сообщения также будут удалены</p>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="password">Подтверди свой пароль: </label>
             <input
                 type="password"

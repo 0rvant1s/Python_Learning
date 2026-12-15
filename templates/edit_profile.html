@@ -12,6 +12,7 @@
         <h1>Редактирование профиля</h1>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="username">Новый логин: </label>
                 <input
                     type="text"
